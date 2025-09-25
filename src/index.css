@@ -2,41 +2,77 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* Task Manager Design System - Modern, Clean, Productive */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Base colors */
+    --background: 248 250 252;
+    --foreground: 226 232 240;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    /* Card system */
+    --card: 255 255 255;
+    --card-foreground: 51 65 85;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    /* Popovers and dropdowns */
+    --popover: 255 255 255;
+    --popover-foreground: 51 65 85;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* Primary brand - Deep blue for actions */
+    --primary: 219 78% 60%;
+    --primary-foreground: 255 255 255;
+    --primary-hover: 219 78% 55%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Secondary - Light gray for secondary actions */
+    --secondary: 241 245 249;
+    --secondary-foreground: 51 65 85;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* Muted elements */
+    --muted: 248 250 252;
+    --muted-foreground: 100 116 139;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* Accent - Bright blue for highlights */
+    --accent: 204 94% 94%;
+    --accent-foreground: 30 64% 55%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    /* Status colors */
+    --success: 142 76% 36%;
+    --success-foreground: 255 255 255;
+    --warning: 38 92% 50%;
+    --warning-foreground: 255 255 255;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 255 255 255;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    /* Priority colors */
+    --priority-high: 0 84% 60%;
+    --priority-high-bg: 0 84% 96%;
+    --priority-medium: 38 92% 50%;
+    --priority-medium-bg: 38 92% 95%;
+    --priority-low: 142 76% 36%;
+    --priority-low-bg: 142 76% 95%;
 
-    --radius: 0.5rem;
+    /* UI elements */
+    --border: 226 232 240;
+    --input: 241 245 249;
+    --ring: 219 78% 60%;
+
+    /* Layout */
+    --radius: 0.75rem;
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(219 78% 60%), hsl(204 94% 65%));
+    --gradient-success: linear-gradient(135deg, hsl(142 76% 36%), hsl(160 84% 45%));
+    --gradient-background: linear-gradient(180deg, hsl(248 250 252), hsl(241 245 249));
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(226 232 240 / 0.4);
+    --shadow-md: 0 4px 6px -1px hsl(226 232 240 / 0.4), 0 2px 4px -1px hsl(226 232 240 / 0.2);
+    --shadow-lg: 0 10px 15px -3px hsl(226 232 240 / 0.4), 0 4px 6px -2px hsl(226 232 240 / 0.2);
+    --shadow-glow: 0 0 20px hsl(219 78% 60% / 0.3);
+
+    /* Animations */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 
     --sidebar-background: 0 0% 98%;
 
@@ -100,6 +136,43 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-gradient-to-b from-background to-muted text-card-foreground min-h-screen;
+  }
+}
+
+@layer components {
+  .task-card {
+    @apply bg-card border border-border rounded-lg shadow-sm hover:shadow-md transition-all duration-200 p-4;
+  }
+  
+  .task-card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+  
+  .priority-badge {
+    @apply inline-flex items-center px-2 py-1 rounded-full text-xs font-medium;
+  }
+  
+  .priority-high {
+    @apply bg-red-50 text-red-700 border border-red-200;
+  }
+  
+  .priority-medium {
+    @apply bg-yellow-50 text-yellow-700 border border-yellow-200;
+  }
+  
+  .priority-low {
+    @apply bg-green-50 text-green-700 border border-green-200;
+  }
+  
+  .btn-gradient {
+    background: var(--gradient-primary);
+    @apply border-0 transition-all duration-200;
+  }
+  
+  .btn-gradient:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-glow);
   }
 }
