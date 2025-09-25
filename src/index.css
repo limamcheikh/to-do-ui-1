@@ -7,33 +7,33 @@
 @layer base {
   :root {
     /* Base colors */
-    --background: 248 250 252;
-    --foreground: 226 232 240;
+    --background: 0 0% 0%;
+    --foreground: 210 40% 98%;
 
     /* Card system */
-    --card: 255 255 255;
-    --card-foreground: 51 65 85;
+    --card: 0 0% 9%;
+    --card-foreground: 210 40% 98%;
 
     /* Popovers and dropdowns */
-    --popover: 255 255 255;
-    --popover-foreground: 51 65 85;
+    --popover: 0 0% 9%;
+    --popover-foreground: 210 40% 98%;
 
     /* Primary brand - Deep blue for actions */
     --primary: 219 78% 60%;
     --primary-foreground: 255 255 255;
     --primary-hover: 219 78% 55%;
 
-    /* Secondary - Light gray for secondary actions */
-    --secondary: 241 245 249;
-    --secondary-foreground: 51 65 85;
+    /* Secondary - Dark gray for secondary actions */
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 210 40% 98%;
 
     /* Muted elements */
-    --muted: 248 250 252;
-    --muted-foreground: 100 116 139;
+    --muted: 0 0% 5%;
+    --muted-foreground: 215 20.2% 65.1%;
 
     /* Accent - Bright blue for highlights */
-    --accent: 204 94% 94%;
-    --accent-foreground: 30 64% 55%;
+    --accent: 0 0% 15%;
+    --accent-foreground: 210 40% 98%;
 
     /* Status colors */
     --success: 142 76% 36%;
@@ -52,8 +52,8 @@
     --priority-low-bg: 142 76% 95%;
 
     /* UI elements */
-    --border: 226 232 240;
-    --input: 241 245 249;
+    --border: 0 0% 20%;
+    --input: 0 0% 15%;
     --ring: 219 78% 60%;
 
     /* Layout */
@@ -62,7 +62,7 @@
     /* Gradients */
     --gradient-primary: linear-gradient(135deg, hsl(219 78% 60%), hsl(204 94% 65%));
     --gradient-success: linear-gradient(135deg, hsl(142 76% 36%), hsl(160 84% 45%));
-    --gradient-background: linear-gradient(180deg, hsl(248 250 252), hsl(241 245 249));
+    --gradient-background: linear-gradient(180deg, hsl(0 0% 0%), hsl(0 0% 5%));
 
     /* Shadows */
     --shadow-sm: 0 1px 2px 0 hsl(226 232 240 / 0.4);
@@ -136,7 +136,7 @@
   }
 
   body {
-    @apply bg-gradient-to-b from-background to-muted text-card-foreground min-h-screen;
+    @apply bg-gradient-to-b from-background to-muted text-foreground min-h-screen;
   }
 }
 
