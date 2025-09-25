@@ -1,7 +1,7 @@
 class ApiService {
   private baseURL: string;
 
-  constructor(baseURL: string = process.env.REACT_APP_API_URL || 'http://localhost:3000/api') {
+  constructor(baseURL: string = import.meta.env.VITE_API_URL || 'http://localhost:3000/api') {
     this.baseURL = baseURL;
   }
 
