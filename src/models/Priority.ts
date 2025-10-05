@@ -1,10 +1,10 @@
 export interface Priority {
-  prioritie_id: number;
+  prioritieId: string;
   name: string;
 }
 
 export interface PriorityResponse {
-  prioritie_id: number;
+  prioritieId: string;
   name: string;
 }
 
@@ -15,3 +15,8 @@ export const PRIORITY_COLORS = {
   medium: 'priority-medium', 
   low: 'priority-low'
 } as const;
+
+
+
+
+

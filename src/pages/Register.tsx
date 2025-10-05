@@ -46,7 +46,10 @@ const Register: React.FC = () => {
       const response = await userService.createUser({ name: data.name });
       
       // Store user data locally
-      StorageService.setUser(response.user_id, response.name);
+      StorageService.setUser(String(response.userId), response.name);
+
+
+      //console.log(response.name,response.userId);
       
       toast({
         title: "Welcome!",

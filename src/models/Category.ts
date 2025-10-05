@@ -1,9 +1,11 @@
 export interface Category {
-  categorie_id: number;
+  categorieId: string;
   name: string;
 }
 
 export interface CategoryResponse {
-  categorie_id: number;
+  categorieId: string;
   name: string;
 }
+
+

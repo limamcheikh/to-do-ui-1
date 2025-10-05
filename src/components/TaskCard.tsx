@@ -1,5 +1,5 @@
 import React from 'react';
-import { format } from 'date-fns';
+import { format, isValid, parseISO } from 'date-fns';
 import { Calendar, CheckCircle, Circle, Edit, Trash2 } from 'lucide-react';
 import { Task } from '../models/Task';
 import { Button } from './ui/button';
@@ -9,23 +9,10 @@ import { cn } from '@/lib/utils';
 
 interface TaskCardProps {
   task: Task;
-  onToggleComplete: (taskId: number, completed: boolean) => void;
+  onToggleComplete: (taskId: string, completed: boolean) => void;
   onEdit?: (task: Task) => void;
-  onDelete?: (taskId: number) => void;
+  onDelete?: (taskId: string) => void;
 }
-
-const getPriorityColor = (priorityName: string) => {
-  switch (priorityName.toLowerCase()) {
-    case 'high':
-      return 'priority-high';
-    case 'medium':
-      return 'priority-medium';
-    case 'low':
-      return 'priority-low';
-    default:
-      return 'priority-medium';
-  }
-};
 
 const getPriorityBadgeClass = (priorityName: string) => {
   switch (priorityName.toLowerCase()) {
@@ -40,21 +27,46 @@ const getPriorityBadgeClass = (priorityName: string) => {
   }
 };
 
+const parseDate = (dateString: string): Date | null => {
+  if (!dateString) return null;
+  
+  try {
+    // Try parsing as ISO string first
+    const date = parseISO(dateString);
+    if (isValid(date)) return date;
+    
+    // Fallback to Date constructor
+    const fallbackDate = new Date(dateString);
+    if (isValid(fallbackDate)) return fallbackDate;
+    
+    return null;
+  } catch {
+    return null;
+  }
+};
+
 export const TaskCard: React.FC<TaskCardProps> = ({
   task,
   onToggleComplete,
   onEdit,
   onDelete,
 }) => {
-  const isOverdue = new Date(task.due_date) < new Date() && !task.completed;
-  const priorityClass = getPriorityBadgeClass(task.priority.name);
+  const dueDate = parseDate(task.due_date);
+  const isOverdue = dueDate ? dueDate < new Date() && !task.completed : false;
+  const priorityClass = getPriorityBadgeClass(task.priority?.name ?? '');
+
+  const formattedDate = dueDate 
+    ? format(dueDate, 'MMM dd, yyyy')
+    : 'No due date';
 
   return (
-    <Card className={cn(
-      "task-card",
-      task.completed && "opacity-75",
-      isOverdue && "border-destructive/50"
-    )}>
+    <Card
+      className={cn(
+        'task-card group',
+        task.completed && 'opacity-75',
+        isOverdue && 'border-destructive/50'
+      )}
+    >
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
@@ -71,15 +83,17 @@ export const TaskCard: React.FC<TaskCardProps> = ({
               )}
             </Button>
             <div className="flex-1 min-w-0">
-              <h3 className={cn(
-                "font-semibold text-card-foreground",
-                task.completed && "line-through text-muted-foreground"
-              )}>
+              <h3
+                className={cn(
+                  'font-semibold text-card-foreground',
+                  task.completed && 'line-through text-muted-foreground'
+                )}
+              >
                 {task.title}
               </h3>
             </div>
           </div>
-          
+
           <div className="flex gap-1">
             {onEdit && (
               <Button
@@ -107,21 +121,25 @@ export const TaskCard: React.FC<TaskCardProps> = ({
 
       <CardContent className="pb-3">
         {task.description && (
-          <p className={cn(
-            "text-sm text-muted-foreground mb-3",
-            task.completed && "line-through"
-          )}>
+          <p
+            className={cn(
+              'text-sm text-muted-foreground mb-3',
+              task.completed && 'line-through'
+            )}
+          >
             {task.description}
           </p>
         )}
 
         <div className="flex items-center gap-2 mb-3">
           <Calendar className="h-4 w-4 text-muted-foreground" />
-          <span className={cn(
-            "text-sm",
-            isOverdue ? "text-destructive font-medium" : "text-muted-foreground"
-          )}>
-            {format(new Date(task.due_date), 'MMM dd, yyyy')}
+          <span
+            className={cn(
+              'text-sm',
+              isOverdue ? 'text-destructive font-medium' : 'text-muted-foreground'
+            )}
+          >
+            {formattedDate}
           </span>
           {isOverdue && (
             <Badge variant="destructive" className="text-xs">
@@ -136,12 +154,12 @@ export const TaskCard: React.FC<TaskCardProps> = ({
           <div className="flex gap-2">
             <Badge
               variant="outline"
-              className={cn("text-xs border", priorityClass)}
+              className={cn('text-xs border', priorityClass)}
             >
-              {task.priority.name}
+              {task.priority?.name || 'No priority'}
             </Badge>
             <Badge variant="secondary" className="text-xs">
-              {task.category.name}
+              {task.category?.name || 'No category'}
             </Badge>
           </div>
         </div>

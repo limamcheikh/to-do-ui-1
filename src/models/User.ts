@@ -1,5 +1,5 @@
 export interface User {
-  user_id: number;
+  user_id: String;
   name: string;
 }
 
@@ -8,6 +8,6 @@ export interface CreateUserRequest {
 }
 
 export interface UserResponse {
-  user_id: number;
+  userId: String;
   name: string;
 }

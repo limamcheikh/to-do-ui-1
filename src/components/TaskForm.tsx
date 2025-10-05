@@ -1,21 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
-
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
-import { Label } from './ui/label';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from './ui/dialog';
 import {
   Form,
@@ -23,23 +21,18 @@ import {
   FormField,
   FormItem,
   FormLabel,
-  FormMessage,
+  FormMessage
 } from './ui/form';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
+  SelectValue
 } from './ui/select';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from './ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Calendar } from './ui/calendar';
 import { cn } from '@/lib/utils';
-
 import { CreateTaskRequest, Task } from '../models/Task';
 import { Category } from '../models/Category';
 import { Priority } from '../models/Priority';
@@ -48,8 +41,8 @@ const taskSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(100, 'Title must be less than 100 characters'),
   description: z.string().trim().max(500, 'Description must be less than 500 characters'),
   due_date: z.date({ required_error: 'Due date is required' }),
-  categories_categorie_id: z.number({ required_error: 'Category is required' }),
-  priorities_prioritie_id: z.number({ required_error: 'Priority is required' }),
+  categoryName: z.string().min(1, 'Category is required'),
+  priorityName: z.string().min(1, 'Priority is required'),
 });
 
 type TaskFormData = z.infer<typeof taskSchema>;
@@ -79,12 +72,11 @@ export const TaskForm: React.FC<TaskFormProps> = ({
       title: '',
       description: '',
       due_date: new Date(),
-      categories_categorie_id: undefined,
-      priorities_prioritie_id: undefined,
+      categoryName: '',
+      priorityName: '',
     },
   });
 
-  // Reset form when dialog opens/closes or editTask changes
   useEffect(() => {
     if (open) {
       if (editTask) {
@@ -92,16 +84,16 @@ export const TaskForm: React.FC<TaskFormProps> = ({
           title: editTask.title,
           description: editTask.description,
           due_date: new Date(editTask.due_date),
-          categories_categorie_id: editTask.category.categorie_id,
-          priorities_prioritie_id: editTask.priority.prioritie_id,
+          categoryName: editTask.category?.name ?? '',
+          priorityName: editTask.priority?.name ?? '',
         });
       } else {
         form.reset({
           title: '',
           description: '',
           due_date: new Date(),
-          categories_categorie_id: undefined,
-          priorities_prioritie_id: undefined,
+          categoryName: '',
+          priorityName: '',
         });
       }
     }
@@ -112,12 +104,17 @@ export const TaskForm: React.FC<TaskFormProps> = ({
       const taskData: CreateTaskRequest = {
         title: data.title,
         description: data.description,
-        due_date: data.due_date.toISOString().split('T')[0], // Convert to YYYY-MM-DD format
-        categories_categorie_id: data.categories_categorie_id,
-        priorities_prioritie_id: data.priorities_prioritie_id,
-        user_user_id: parseInt(localStorage.getItem('task_manager_user_id') || '0'),
+        dueDate: format(data.due_date, "yyyy-MM-dd"),
+        completed: false,
+        categories: { name: data.categoryName },
+        priorities: { name: data.priorityName },
+        user: {
+          userId: localStorage.getItem("task_manager_user_id")!,
+          name: localStorage.getItem("task_manager_user_name")!
+        },
       };
 
+     // console.log("Sending Task JSON:", JSON.stringify(taskData, null, 2));
       await onSubmit(taskData);
       onClose();
     } catch (error) {
@@ -131,14 +128,13 @@ export const TaskForm: React.FC<TaskFormProps> = ({
         <DialogHeader>
           <DialogTitle>{editTask ? 'Edit Task' : 'Create New Task'}</DialogTitle>
           <DialogDescription>
-            {editTask 
-              ? 'Update your task details below.' 
-              : 'Add a new task to your list. Fill out the details below.'}
+            {editTask ? 'Update your task details below.' : 'Add a new task to your list.'}
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+            {/* Title */}
             <FormField
               control={form.control}
               name="title"
@@ -153,6 +149,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
               )}
             />
 
+            {/* Description */}
             <FormField
               control={form.control}
               name="description"
@@ -160,9 +157,8 @@ export const TaskForm: React.FC<TaskFormProps> = ({
                 <FormItem>
                   <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Textarea 
+                    <Textarea
                       placeholder="Enter task description..."
-                      className="resize-none"
                       rows={3}
                       {...field}
                     />
@@ -172,6 +168,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
               )}
             />
 
+            {/* Due Date */}
             <FormField
               control={form.control}
               name="due_date"
@@ -188,11 +185,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
                             !field.value && "text-muted-foreground"
                           )}
                         >
-                          {field.value ? (
-                            format(field.value, "PPP")
-                          ) : (
-                            <span>Pick a date</span>
-                          )}
+                          {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
                           <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                         </Button>
                       </FormControl>
@@ -214,51 +207,40 @@ export const TaskForm: React.FC<TaskFormProps> = ({
             />
 
             <div className="grid grid-cols-2 gap-4">
+              {/* Category as text input */}
               <FormField
                 control={form.control}
-                name="categories_categorie_id"
+                name="categoryName"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Category</FormLabel>
-                    <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select category" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {categories.map((category) => (
-                          <SelectItem key={category.categorie_id} value={category.categorie_id.toString()}>
-                            {category.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <Input placeholder="Enter category..." {...field} />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
 
+              {/* Priority fixed select */}
               <FormField
                 control={form.control}
-                name="priorities_prioritie_id"
+                name="priorityName"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Priority</FormLabel>
-                    <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
-                      <FormControl>
+                    <FormControl>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select priority" />
                         </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {priorities.map((priority) => (
-                          <SelectItem key={priority.prioritie_id} value={priority.prioritie_id.toString()}>
-                            {priority.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                        <SelectContent>
+                          <SelectItem value="Low">Low</SelectItem>
+                          <SelectItem value="Medium">Medium</SelectItem>
+                          <SelectItem value="High">High</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -275,9 +257,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     {editTask ? 'Updating...' : 'Creating...'}
                   </>
-                ) : (
-                  editTask ? 'Update Task' : 'Create Task'
-                )}
+                ) : editTask ? 'Update Task' : 'Create Task'}
               </Button>
             </DialogFooter>
           </form>
